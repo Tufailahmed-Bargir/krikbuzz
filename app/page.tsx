@@ -1,3 +1,4 @@
+import { site } from "@/lib/site";
 import { Toggle } from "@/features/alerts/toggle";
 import { Feed } from "@/features/ai/feed";
 import { Ask } from "@/features/ai/ask";
@@ -28,26 +29,69 @@ async function snapshot() {
 export default async function Home() {
   const [initial, session] = await Promise.all([snapshot(), auth()]);
   return (
-    <main className="mx-auto max-w-2xl px-5 py-10 sm:py-20">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: "Krikbuzz Live",
+            applicationCategory: "SportsApplication",
+            url: site.href,
+            operatingSystem: "Web",
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <header className="mb-8 flex items-center justify-between">
         <h1 className="text-2xl font-black tracking-tight">
           Krikbuzz <span className="text-lime-300">Live</span>
         </h1>
         <Account name={session?.user?.name} />
       </header>
-      {initial ? (
-        <LiveScore initial={initial} />
-      ) : (
-        <p role="alert">
-          Scoreboard unavailable. Check the database connection and reload.
-        </p>
-      )}
-      {session?.user && <Toggle />}
-      <Picks />
-      <Leaderboard userId={session?.user?.id} />
-      <Feed />
-      <Ask />
-      <Chat signedIn={!!session?.user} />
+      <nav
+        aria-label="Match centre"
+        className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-lime-200"
+      >
+        <a href="#score">Score</a>
+        <a href="#predict">Predict</a>
+        <a href="#standings">Rankings</a>
+        <a href="#feed">Feed</a>
+        <a href="#ask">Ask</a>
+        <a href="#chat">Chat</a>
+      </nav>
+      <div className="grid gap-x-6 lg:grid-cols-[1.2fr_1fr]">
+        <div id="score" className="min-w-0">
+          {initial ? (
+            <LiveScore initial={initial} />
+          ) : (
+            <p role="alert">
+              Scoreboard unavailable. Check the database connection and reload.
+            </p>
+          )}
+          {session?.user && <Toggle />}
+          <div id="predict">
+            <Picks />
+          </div>
+          <div id="standings">
+            <Leaderboard userId={session?.user?.id} />
+          </div>
+        </div>
+        <div className="min-w-0 lg:-mt-6">
+          <div id="feed">
+            <Feed />
+          </div>
+          <div id="ask">
+            <Ask />
+          </div>
+          <div id="chat">
+            <Chat signedIn={!!session?.user} />
+          </div>
+        </div>
+      </div>
+      <footer className="mt-10 border-t border-white/10 pt-4 text-sm text-slate-300">
+        Simulated match · Five overs per side
+      </footer>
     </main>
   );
 }

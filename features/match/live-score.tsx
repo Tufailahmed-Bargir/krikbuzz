@@ -117,6 +117,11 @@ export function LiveScore({ initial }: { initial: Delivery[] }) {
         {score.target && " · Target " + score.target}
         {current.inningsEnded && " · Innings complete"}
       </p>
+      <div className="mt-5 flex flex-wrap gap-4 text-sm text-teal-100">
+        <span>Striker #{score.striker}</span>
+        <span>Partner #{score.partner}</span>
+        <span>Bowler #{current.bowler}</span>
+      </div>
       <div className="mt-8 border-t border-white/10 pt-6">
         <h3 className="mb-4 text-sm font-semibold">Latest deliveries</h3>
         <ol className="flex gap-2">

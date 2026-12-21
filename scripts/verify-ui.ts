@@ -38,6 +38,10 @@ try {
       await sleep(250);
     }
   }
+  for (const path of ["/robots.txt", "/sitemap.xml", "/opengraph-image"]) {
+    const res = await fetch("http://127.0.0.1:38128" + path);
+    assert.equal(res.status, 200, path);
+  }
   await page.goto("http://127.0.0.1:38128");
   await page.getByRole("heading", { name: "Krikbuzz Live" }).waitFor();
   for (const width of [375, 768, 1366]) {
