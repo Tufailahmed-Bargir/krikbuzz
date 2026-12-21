@@ -57,7 +57,12 @@ export function LiveScore({ initial }: { initial: Delivery[] }) {
       };
       socket.onmessage = ({ data }) => {
         try {
-          accept(JSON.parse(data));
+          const message = JSON.parse(data);
+          if (message.type === "refresh" && message.topic === "chat") {
+            void cache.invalidateQueries({ queryKey: ["chat"] });
+            return;
+          }
+          accept(message);
         } catch {
           socket.close();
         }

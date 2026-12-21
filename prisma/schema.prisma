@@ -8,10 +8,11 @@ datasource db {
 }
 
 model Match {
+  messages    ChatMessage[]
   predictions Prediction[]
-  id          String       @id
-  epoch       DateTime     @default(now())
-  seq         Int          @default(0)
+  id          String        @id
+  epoch       DateTime      @default(now())
+  seq         Int           @default(0)
   state       Json
   balls       Ball[]
 }
@@ -54,20 +55,33 @@ model Prediction {
   @@index([matchId, cycle, userId])
 }
 
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([matchId, id])
+}
+
 enum Role {
   fan
   admin
 }
 
 model User {
+  messages      ChatMessage[]
   predictions   Prediction[]
-  id            String       @id @default(cuid())
-  email         String       @unique
+  id            String        @id @default(cuid())
+  email         String        @unique
   name          String?
   emailVerified DateTime?
   image         String?
   passwordHash  String?
-  role          Role         @default(fan)
+  role          Role          @default(fan)
   accounts      Account[]
   sessions      Session[]
   tokens        ApiToken[]

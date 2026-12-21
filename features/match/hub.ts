@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { history } from "@/lib/history";
 import { deliverySchema, type Delivery } from "./scoring";
 
-type Listener = (ball: Delivery | number) => void;
+type Listener = (ball: Delivery | number | "chat") => void;
 const rooms = new Map<string, ReturnType<typeof createRoom>>();
 
 function createRoom(id: string) {
@@ -13,7 +13,12 @@ function createRoom(id: string) {
   const ready = broker.subscribe(channel(id));
   broker.on("message", (_, raw) => {
     try {
-      const ball = deliverySchema.parse(JSON.parse(raw));
+      const event = JSON.parse(raw);
+      if (event?.type === "refresh" && event.topic === "chat") {
+        for (const notify of subscribers) notify("chat");
+        return;
+      }
+      const ball = deliverySchema.parse(event);
       if (ball.matchId !== id) return;
       for (const notify of subscribers) notify(ball);
     } catch {
@@ -104,7 +109,12 @@ export function attach(socket: WebSocket, id: string, since: number) {
     }
   }
 
-  function notify(ball: Delivery | number) {
+  function notify(ball: Delivery | number | "chat") {
+    if (ball === "chat") {
+      if (!closed && socket.readyState === 1)
+        socket.send(JSON.stringify({ type: "refresh", topic: ball }));
+      return;
+    }
     if (closed) return;
     if (typeof ball === "number") {
       if (last < ball) void reconcile();

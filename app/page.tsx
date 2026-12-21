@@ -1,3 +1,4 @@
+import { Chat } from "@/features/chat/panel";
 import { Leaderboard } from "@/features/picks/leaderboard";
 import { Picks } from "@/features/picks/panel";
 import { auth } from "@/auth";
@@ -40,6 +41,7 @@ export default async function Home() {
       )}
       <Picks />
       <Leaderboard userId={session?.user?.id} />
+      <Chat signedIn={!!session?.user} />
     </main>
   );
 }
