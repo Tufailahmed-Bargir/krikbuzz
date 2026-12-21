@@ -1,3 +1,4 @@
+import { Toggle } from "@/features/alerts/toggle";
 import { Feed } from "@/features/ai/feed";
 import { Ask } from "@/features/ai/ask";
 import { Chat } from "@/features/chat/panel";
@@ -41,6 +42,7 @@ export default async function Home() {
           Scoreboard unavailable. Check the database connection and reload.
         </p>
       )}
+      {session?.user && <Toggle />}
       <Picks />
       <Leaderboard userId={session?.user?.id} />
       <Feed />

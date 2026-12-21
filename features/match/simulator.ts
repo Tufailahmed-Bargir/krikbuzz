@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { notifyWickets } from "@/features/alerts/push";
 import { processSummary } from "@/features/ai/summary";
 import { processCommentary } from "@/features/ai/commentary";
 import { settle } from "@/features/picks/service";
@@ -81,12 +82,19 @@ export async function runSimulator(duration = 190000) {
   const until = performance.now() + duration;
   let inFlight: Promise<void> | undefined;
   let succeeded = false;
+  let pushJob: Promise<void> | undefined;
   let summaryJob: Promise<void> | undefined;
   const jobs = new Set<Promise<void>>();
   while (performance.now() < until) {
     try {
       const delay = await tick();
       succeeded = true;
+      if (!pushJob && delay > 0)
+        pushJob = notifyWickets()
+          .catch(() => console.error("Wicket alerts unavailable"))
+          .finally(() => {
+            pushJob = undefined;
+          });
       if (!summaryJob && delay > 0)
         summaryJob = processSummary()
           .catch(() => console.error("Highlights queued for retry"))
@@ -114,6 +122,7 @@ export async function runSimulator(duration = 190000) {
   }
   await inFlight;
   await summaryJob;
+  await pushJob;
   await Promise.all(jobs);
   if (!succeeded) throw new Error("No simulation tick succeeded");
 }

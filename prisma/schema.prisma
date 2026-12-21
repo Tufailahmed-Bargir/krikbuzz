@@ -18,6 +18,7 @@ model Match {
 }
 
 model Ball {
+  notified     Boolean   @default(false)
   inningsEnded Boolean   @default(false)
   summaryText  String?
   summaryRetry DateTime  @default(now())
@@ -39,6 +40,7 @@ model Ball {
 
   @@id([matchId, seq])
   @@unique([matchId, scheduledAt])
+  @@index([matchId, wicket, notified, scheduledAt])
   @@index([matchId, inningsEnded, seq])
   @@index([matchId, retryAt])
   @@index([matchId, publishedAt, seq])
@@ -74,12 +76,21 @@ model ChatMessage {
   @@index([matchId, id])
 }
 
+model PushDevice {
+  endpoint String @id
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  p256dh   String
+  auth     String
+}
+
 enum Role {
   fan
   admin
 }
 
 model User {
+  devices       PushDevice[]
   messages      ChatMessage[]
   predictions   Prediction[]
   id            String        @id @default(cuid())
