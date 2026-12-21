@@ -1,3 +1,4 @@
+import { Leaderboard } from "@/features/picks/leaderboard";
 import { Picks } from "@/features/picks/panel";
 import { auth } from "@/auth";
 import { Account } from "@/features/auth/account";
@@ -38,6 +39,7 @@ export default async function Home() {
         </p>
       )}
       <Picks />
+      <Leaderboard userId={session?.user?.id} />
     </main>
   );
 }

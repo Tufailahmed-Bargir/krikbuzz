@@ -1,3 +1,4 @@
+import { checkPicks } from "./check-picks";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
@@ -25,6 +26,7 @@ export async function verifyAccounts(base: string) {
     assert.equal(created.status, 200);
     const { user, token } = await created.json();
     assert.equal(user.role, "fan");
+    await checkPicks(base, token);
     assert.ok(!("passwordHash" in user));
     assert.equal((await post("auth/signup", account)).status, 409);
     assert.equal(

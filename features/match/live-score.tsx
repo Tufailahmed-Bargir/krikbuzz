@@ -19,6 +19,8 @@ export function LiveScore({ initial }: { initial: Delivery[] }) {
       if (ball.matchId !== "demo" || ball.seq <= last) return;
       if (ball.seq !== last + 1) throw new Error("Sequence gap");
       last = ball.seq;
+      if (ball.inningsEnded || ball.score.legalBalls % 6 === 0)
+        void cache.invalidateQueries({ queryKey: ["leaderboard"] });
       void cache.invalidateQueries({ queryKey: ["predictions"] });
       setBalls((rows) => [ball, ...rows.slice(0, 5)]);
     }

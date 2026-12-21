@@ -22,7 +22,7 @@ const server = spawn(
     "-p",
     "38127",
   ],
-  { stdio: "inherit" },
+  { stdio: "inherit", env: { ...process.env, AUTH_TRUST_HOST: "true" } },
 );
 try {
   for (let n = 0; n < 40; n++) {
