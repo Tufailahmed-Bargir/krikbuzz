@@ -12,12 +12,28 @@ export const intents = [
 ] as const;
 type Intent = (typeof intents)[number];
 export const refusal = "I can’t answer that from the recorded deliveries.";
+const vocabulary = new Set(
+  "a an the is are has have been was how what what's who who's which show tell give me please now right today currently update can you current live in this match game innings batting side team so far at moment on latest delivery last ball happened scored off for of and total score runs many run rate scoring wickets lost fallen taken hit six sixes fours target chase leading highest most top batter batsman scorer runscorer player batsmen batters chasing there needed need to reach".split(
+    " ",
+  ),
+);
 export function classify(question: string): Intent {
-  const q = question.toLowerCase();
+  const q = question
+    .toLowerCase()
+    .trim()
+    .replace(/[?.!]+$/, "")
+    .replace(/\s+/g, " ");
+  // Only aggregate, current-match questions are supported. Don't silently
+  // substitute team totals for a question about a specific player or match.
   if (
-    /\d|predict|will |weather|yesterday|tomorrow|ignore|instruction|forecast|next |win|record|career|average|history|who is better|\b(and|or)\b/.test(
-      q,
-    )
+    !/^(?:[a-z' ]+)$/.test(q) ||
+    q.split(" ").some((word) => !vocabulary.has(word))
+  )
+    return "unknown";
+  if (
+    /\b(and|needed|need|reach)\b/.test(q) ||
+    (/\b(who|which|player|batter|batsman)\b/.test(q) &&
+      !/top |highest |most runs|leading /.test(q))
   )
     return "unknown";
   if (
@@ -27,12 +43,16 @@ export function classify(question: string): Intent {
   )
     return "top";
   if (/last (ball|delivery)|latest delivery/.test(q)) return "last";
-  if (/six(es)?\b/.test(q)) return "sixes";
+  if (/\bsixes\b/.test(q)) return "sixes";
   if (/fours\b/.test(q)) return "fours";
   if (/wickets/.test(q)) return "wickets";
   if (/run rate|scoring rate/.test(q)) return "rate";
   if (/target/.test(q)) return "target";
-  if (/score|total|how many runs/.test(q)) return "score";
+  if (
+    /\b(score|total)\b|how many runs/.test(q) &&
+    !/\b(who|which|player|batter|batsman)\b/.test(q)
+  )
+    return "score";
   return "unknown";
 }
 export function answer(intent: Intent, balls: Delivery[]) {
