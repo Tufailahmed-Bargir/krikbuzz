@@ -1,4 +1,5 @@
 "use client";
+import { Voice, ReadAloud } from "./voice";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +14,7 @@ export function Ask() {
   const [reply, setReply] = useState("");
   const {
     register,
+    setValue,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -42,6 +44,9 @@ export function Ask() {
           aria-label="Match question"
           className="min-w-0 flex-1 rounded-xl bg-black/20 p-3"
         />
+        <Voice
+          onText={(t) => setValue("question", t, { shouldValidate: true })}
+        />
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Checking…" : "Ask"}
         </Button>
@@ -49,6 +54,7 @@ export function Ask() {
       <p role="status">
         {errors.question?.message ?? errors.root?.message ?? reply}
       </p>
+      {reply && <ReadAloud text={reply} />}
     </section>
   );
 }
