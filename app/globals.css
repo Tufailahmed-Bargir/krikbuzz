@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+body {
+  background: #081617;
+  color: #f4f9f5;
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}

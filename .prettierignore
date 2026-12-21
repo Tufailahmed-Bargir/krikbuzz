@@ -1,0 +1,7 @@
+node_modules
+.next
+.vercel
+generated
+next-env.d.ts
+.local
+IMPLEMENTATION_PLAN.md
