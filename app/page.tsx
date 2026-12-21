@@ -1,3 +1,5 @@
+import { auth } from "@/auth";
+import { Account } from "@/features/auth/account";
 import { db } from "@/lib/db";
 import { deliverySchema } from "@/features/match/scoring";
 import { LiveScore } from "@/features/match/live-score";
@@ -18,14 +20,14 @@ async function snapshot() {
   }
 }
 export default async function Home() {
-  const initial = await snapshot();
+  const [initial, session] = await Promise.all([snapshot(), auth()]);
   return (
     <main className="mx-auto max-w-2xl px-5 py-10 sm:py-20">
       <header className="mb-8 flex items-center justify-between">
         <h1 className="text-2xl font-black tracking-tight">
           Krikbuzz <span className="text-lime-300">Live</span>
         </h1>
-        <span className="text-sm text-slate-300">Demo · 5 overs</span>
+        <Account name={session?.user?.name} />
       </header>
       {initial ? (
         <LiveScore initial={initial} />
