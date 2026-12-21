@@ -5,6 +5,7 @@ const endpoint = z
   .url()
   .max(2048)
   .refine((value) => {
+    if (!URL.canParse(value)) return false;
     const url = new URL(value);
     return (
       url.protocol === "https:" &&

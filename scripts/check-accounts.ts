@@ -60,6 +60,10 @@ export async function verifyAccounts(base: string) {
       ).status,
       400,
     );
+    assert.equal(
+      (await post("notifications", { endpoint: "invalid" }, token)).status,
+      400,
+    );
     const unsupported = await post("matches/demo/ask", {
       question: "What is the weather tomorrow?",
     });
