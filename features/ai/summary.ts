@@ -44,8 +44,9 @@ export async function processSummary() {
     z.object({
       highlights: z
         .array(z.number().int().min(0).max(5))
-        .length(3)
-        .refine((v) => new Set(v).size === 3),
+        .max(12)
+        .transform((v) => Array.from(new Set(v)).slice(0, 3))
+        .refine((v) => v.length === 3),
     }),
   );
   const headline =
