@@ -1,3 +1,4 @@
+import { sameOrigin } from "@/lib/origin";
 import { upgradeWebSocket } from "@vercel/functions";
 import { attach } from "@/features/match/hub";
 import { cursor, matchId } from "@/lib/history";
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
   if (request.headers.get("upgrade")?.toLowerCase() !== "websocket")
     return Response.json({ error: "WebSocket required" }, { status: 426 });
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin)
+  if (origin && !sameOrigin(request))
     return new Response(null, { status: 403 });
   return upgradeWebSocket((socket) => attach(socket, id.data, since.data), {
     maxPayload: 4096,

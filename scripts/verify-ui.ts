@@ -3,6 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import "dotenv/config";
 import { chromium } from "playwright-core";
 import { randomUUID } from "node:crypto";
+import { opening } from "@/features/match/scoring";
 import { db } from "@/lib/db";
 import assert from "node:assert/strict";
 
@@ -64,6 +65,36 @@ try {
     .click();
   await page.getByRole("button", { name: /Sign out/ }).waitFor();
   await page.getByLabel("Chat message").waitFor();
+  const id = "browser-" + randomUUID();
+  await db().match.create({ data: { id, state: opening() } });
+  try {
+    const statuses = await page.evaluate(async (match) => {
+      return Promise.all(
+        [
+          [
+            "matches/" + match + "/predictions",
+            { innings: 1, over: 1, bucket: "6-10" },
+          ],
+          ["matches/demo/chat", { text: "" }],
+          ["notifications", {}],
+        ].map(
+          async ([path, body]) =>
+            (
+              await fetch("/api/" + path, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              })
+            ).status,
+        ),
+      );
+    }, id);
+    // Invalid chat and notification bodies reach validation only after authentication.
+    assert.deepEqual(statuses, [201, 400, 400]);
+  } finally {
+    await db().prediction.deleteMany({ where: { matchId: id } });
+    await db().match.delete({ where: { id } });
+  }
   await page.waitForFunction(
     async () => !!(await caches.match("/offline-score")),
   );

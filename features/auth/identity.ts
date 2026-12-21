@@ -1,3 +1,4 @@
+import { sameOrigin } from "@/lib/origin";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { digest, profile } from "./accounts";
@@ -17,11 +18,7 @@ export async function identity(request: Request) {
     });
     return token && token.expires > new Date() ? token.user : null;
   }
-  if (
-    request.method !== "GET" &&
-    request.headers.get("origin") !== new URL(request.url).origin
-  )
-    return null;
+  if (request.method !== "GET" && !sameOrigin(request)) return null;
   const id = (await auth())?.user?.id;
   return id ? db().user.findUnique({ where: { id }, select: profile }) : null;
 }
