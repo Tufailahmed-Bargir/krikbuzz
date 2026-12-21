@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Radio } from "lucide-react";
 import { api } from "@/lib/api";
 type Feed = {
+  report: { cycle: number; headline: string; highlights: string[] } | null;
   deliveries: {
     seq: number;
     cycle: number;
@@ -44,6 +45,19 @@ export function Feed() {
             </li>
           ))}
         </ol>
+      )}
+      {data?.report && (
+        <div className="border-t border-white/15 pt-4">
+          <h3 className="text-lime-200">
+            Match {data.report.cycle} · Innings highlights
+          </h3>
+          <p>{data.report.headline}</p>
+          <ul>
+            {data.report.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

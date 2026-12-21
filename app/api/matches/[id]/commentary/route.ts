@@ -1,3 +1,4 @@
+import { summary } from "@/features/ai/summary";
 import { db } from "@/lib/db";
 import { problem } from "@/features/auth/identity";
 import { deliverySchema } from "@/features/match/scoring";
@@ -26,5 +27,16 @@ export async function GET(
       ai: !!row.commentary,
     };
   });
-  return Response.json({ deliveries });
+  const completed = await db().ball.findFirst({
+    where: { matchId, inningsEnded: true, summaryText: { not: null } },
+    orderBy: { seq: "desc" },
+    select: { cycle: true, summaryText: true },
+  });
+  const report = completed?.summaryText
+    ? {
+        cycle: completed.cycle,
+        ...summary.parse(JSON.parse(completed.summaryText)),
+      }
+    : null;
+  return Response.json({ deliveries, report });
 }

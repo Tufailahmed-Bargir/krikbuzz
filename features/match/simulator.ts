@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { processSummary } from "@/features/ai/summary";
 import { processCommentary } from "@/features/ai/commentary";
 import { settle } from "@/features/picks/service";
 import { db } from "@/lib/db";
@@ -51,6 +52,7 @@ export async function tick() {
         wicket,
         legal,
         event,
+        inningsEnded: event.inningsEnded,
       },
     });
     await settle(tx, event);
@@ -79,11 +81,18 @@ export async function runSimulator(duration = 190000) {
   const until = performance.now() + duration;
   let inFlight: Promise<void> | undefined;
   let succeeded = false;
+  let summaryJob: Promise<void> | undefined;
   const jobs = new Set<Promise<void>>();
   while (performance.now() < until) {
     try {
       const delay = await tick();
       succeeded = true;
+      if (!summaryJob && delay > 0)
+        summaryJob = processSummary()
+          .catch(() => console.error("Highlights queued for retry"))
+          .finally(() => {
+            summaryJob = undefined;
+          });
       if (jobs.size < 3) {
         const job = processCommentary()
           .catch(() => console.error("Commentary queued for retry"))
@@ -104,6 +113,7 @@ export async function runSimulator(duration = 190000) {
     }
   }
   await inFlight;
+  await summaryJob;
   await Promise.all(jobs);
   if (!succeeded) throw new Error("No simulation tick succeeded");
 }
