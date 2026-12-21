@@ -1,8 +1,39 @@
-export default function Home() {
+import { db } from "@/lib/db";
+import { deliverySchema } from "@/features/match/scoring";
+import { LiveScore } from "@/features/match/live-score";
+export const dynamic = "force-dynamic";
+
+async function snapshot() {
+  try {
+    const rows = await db().ball.findMany({
+      where: { matchId: "demo" },
+      orderBy: { seq: "desc" },
+      take: 6,
+      select: { event: true },
+    });
+    return rows.map((row) => deliverySchema.parse(row.event));
+  } catch {
+    console.error("Unable to read the demo scoreboard");
+    return null;
+  }
+}
+export default async function Home() {
+  const initial = await snapshot();
   return (
-    <main className="mx-auto max-w-2xl px-5 py-14">
-      <h1 className="text-3xl font-bold">Krikbuzz Live</h1>
-      <p>Waiting for the demo match.</p>
+    <main className="mx-auto max-w-2xl px-5 py-10 sm:py-20">
+      <header className="mb-8 flex items-center justify-between">
+        <h1 className="text-2xl font-black tracking-tight">
+          Krikbuzz <span className="text-lime-300">Live</span>
+        </h1>
+        <span className="text-sm text-slate-300">Demo · 5 overs</span>
+      </header>
+      {initial ? (
+        <LiveScore initial={initial} />
+      ) : (
+        <p role="alert">
+          Scoreboard unavailable. Check the database connection and reload.
+        </p>
+      )}
     </main>
   );
 }
