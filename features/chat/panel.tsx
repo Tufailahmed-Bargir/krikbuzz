@@ -35,12 +35,18 @@ export function Chat({ signedIn }: { signedIn: boolean }) {
           aria-live="polite"
           className="flex max-h-64 flex-col-reverse gap-3 overflow-auto"
         >
-          {data.messages.map((m) => (
-            <li className="break-words text-sm" key={m.id}>
-              <strong className="mr-2 text-lime-200">{m.user.name}</strong>
-              {m.text}
-            </li>
-          ))}
+          {data.messages
+            .slice()
+            .reverse()
+            .map((m) => (
+              <li
+                className="shrink-0 [overflow-wrap:anywhere] text-sm"
+                key={m.id}
+              >
+                <strong className="mr-2 text-lime-200">{m.user.name}</strong>
+                {m.text}
+              </li>
+            ))}
         </ol>
       ) : (
         <p>Be first to call the next big moment.</p>
@@ -61,6 +67,7 @@ export function Chat({ signedIn }: { signedIn: boolean }) {
           <div className="flex gap-2">
             <input
               {...register("text")}
+              readOnly={isSubmitting}
               aria-label="Chat message"
               maxLength={300}
               placeholder="Join the conversation"
