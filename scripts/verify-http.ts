@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { verifyAccounts } from "./check-accounts";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -42,6 +43,7 @@ try {
   );
   assert.equal((await fetch(base + "/api/matches/unknown/balls")).status, 404);
   assert.equal((await fetch(base + "/ws?matchId=demo&since=0")).status, 426);
+  await verifyAccounts(base);
   const matches = async () =>
     (await (await fetch(base + "/api/matches")).json()).matches as {
       id: string;
