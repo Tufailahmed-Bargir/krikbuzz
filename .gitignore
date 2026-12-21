@@ -8,4 +8,5 @@ next-env.d.ts
 *.log
 coverage/
 generated/
+public/sw.js
 .local/

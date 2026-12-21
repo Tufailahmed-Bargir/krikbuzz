@@ -5,5 +5,5 @@ import ts from "eslint-config-next/typescript";
 export default defineConfig([
   ...next,
   ...ts,
-  globalIgnores([".next/**", "generated/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "generated/**", "public/sw.js", "next-env.d.ts"]),
 ]);

@@ -2,6 +2,7 @@ node_modules
 .next
 .vercel
 generated
+public/sw.js
 next-env.d.ts
 .local
 IMPLEMENTATION_PLAN.md

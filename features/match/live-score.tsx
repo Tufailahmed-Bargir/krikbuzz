@@ -1,5 +1,6 @@
 "use client";
 
+import { useOfflineScore } from "./offline";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { deliverySchema, type Delivery } from "./scoring";
@@ -77,6 +78,7 @@ export function LiveScore({ initial }: { initial: Delivery[] }) {
     };
   }, [initial, cache]);
   const current = balls[0];
+  useOfflineScore(current);
   if (!current)
     return <p role="status">{status} · Waiting for the first delivery.</p>;
   const { score, innings, cycle } = current;

@@ -3,8 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
+    "worker": "bun build workers/scorecard.ts --target=browser --minify --outfile=public/sw.js",
+    "dev": "bun run worker && next dev",
+    "build": "bun run worker && prisma generate && next build",
     "start": "next start",
     "lint": "node --import ./scripts/eslint-compat.ts node_modules/eslint/bin/eslint.js .",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
