@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { processCommentary } from "@/features/ai/commentary";
 import { settle } from "@/features/picks/service";
 import { db } from "@/lib/db";
 import { opening, scoreSchema, simulate } from "./scoring";
@@ -78,10 +79,17 @@ export async function runSimulator(duration = 190000) {
   const until = performance.now() + duration;
   let inFlight: Promise<void> | undefined;
   let succeeded = false;
+  const jobs = new Set<Promise<void>>();
   while (performance.now() < until) {
     try {
       const delay = await tick();
       succeeded = true;
+      if (jobs.size < 3) {
+        const job = processCommentary()
+          .catch(() => console.error("Commentary queued for retry"))
+          .finally(() => jobs.delete(job));
+        jobs.add(job);
+      }
       if (!inFlight)
         inFlight = flush()
           .catch(() => console.error("Ball publication deferred"))
@@ -96,5 +104,6 @@ export async function runSimulator(duration = 190000) {
     }
   }
   await inFlight;
+  await Promise.all(jobs);
   if (!succeeded) throw new Error("No simulation tick succeeded");
 }

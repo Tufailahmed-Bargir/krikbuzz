@@ -1,3 +1,4 @@
+import { Feed } from "@/features/ai/feed";
 import { Ask } from "@/features/ai/ask";
 import { Chat } from "@/features/chat/panel";
 import { Leaderboard } from "@/features/picks/leaderboard";
@@ -42,6 +43,7 @@ export default async function Home() {
       )}
       <Picks />
       <Leaderboard userId={session?.user?.id} />
+      <Feed />
       <Ask />
       <Chat signedIn={!!session?.user} />
     </main>
