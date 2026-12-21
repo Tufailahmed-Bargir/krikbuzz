@@ -67,6 +67,26 @@ try {
   for (const [i, item] of balls.entries())
     assert.equal(deliverySchema.parse(item).seq, cursor + i + 1);
   assert.ok((await (await fetch(base)).text()).includes("Delivery #"));
+  const answer = await (
+    await fetch(base + "/api/matches/demo/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: "Who is the top scorer?" }),
+    })
+  ).json();
+  assert.match(answer.answer, /runs in this match/);
+  const feed = await (
+    await fetch(base + "/api/matches/demo/commentary")
+  ).json();
+  assert.ok(feed.deliveries.length);
+  if (process.env.LLM_URL)
+    assert.ok(
+      feed.deliveries.some((row: { ai: boolean }) => row.ai),
+      "Missing AI commentary",
+    );
+  assert.equal((await fetch(base + "/manifest.webmanifest")).status, 200);
+  assert.equal((await fetch(base + "/sw.js")).status, 200);
+  assert.equal((await fetch(base + "/icons/192")).status, 200);
   controller.abort();
   await running;
   process.stdout.write(

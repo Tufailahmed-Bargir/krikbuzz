@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
 import { WebSocket, WebSocketServer } from "ws";
-import { attach } from "@/features/match/hub";
+import { createHub } from "@/features/match/hub";
 import { runSimulator } from "@/features/match/simulator";
 import { db } from "@/lib/db";
 import { deliverySchema } from "@/features/match/scoring";
@@ -15,11 +15,13 @@ await once(server, "listening");
 const address = server.address();
 assert.ok(address && typeof address !== "string");
 const url = "ws://127.0.0.1:" + address.port + "/ws?matchId=demo&since=";
+const hubs = [createHub(), createHub()];
+let count = 0;
 server.on("connection", (socket, request) => {
   const since = Number(
     new URL(request.url!, "http://localhost").searchParams.get("since"),
   );
-  attach(socket, "demo", since);
+  hubs[count++ % 2](socket, "demo", since);
 });
 await runSimulator(4500);
 const match = await db().match.findUniqueOrThrow({ where: { id: "demo" } });
@@ -64,6 +66,7 @@ assert.ok(worst < 1000, "Delivery exceeded 1 second: " + worst);
 process.stdout.write(
   JSON.stringify({
     clients: 50,
+    hubs: 2,
     balls: deliveries.length,
     worstMs: worst,
     resumed: resumed.received.size,

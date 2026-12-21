@@ -39,6 +39,32 @@ export async function verifyAccounts(base: string) {
     await db().user.update({ where: { email }, data: { role: "admin" } });
     assert.equal((await post(simulate, {}, token)).status, 200);
     await db().user.update({ where: { email }, data: { role: "fan" } });
+    const chat = "matches/demo/chat";
+    assert.equal((await post(chat, { text: "Great shot!" })).status, 401);
+    if (process.env.LLM_URL) {
+      const clean = await post(chat, { text: "That was a great shot!" }, token);
+      assert.equal(clean.status, 201, "moderated chat");
+    }
+    const abuse = await Promise.all(
+      Array.from({ length: 6 }, () => post(chat, { text: "you idiot" }, token)),
+    );
+    assert.ok(abuse.some((r) => r.status === 422));
+    assert.ok(abuse.some((r) => r.status === 429));
+    assert.equal(
+      (
+        await post(
+          "notifications",
+          { endpoint: "http://127.0.0.1", keys: {} },
+          token,
+        )
+      ).status,
+      400,
+    );
+    const unsupported = await post("matches/demo/ask", {
+      question: "What is the weather tomorrow?",
+    });
+    assert.match((await unsupported.json()).answer, /recorded deliveries/);
+
     assert.equal((await post(simulate, {}, token)).status, 403);
     assert.equal((await post("auth/logout", {}, token)).status, 204);
     assert.equal((await post(simulate, {}, token)).status, 401);
