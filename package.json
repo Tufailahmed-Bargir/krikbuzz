@@ -11,12 +11,16 @@
     "format": "prettier --write .",
     "test": "bun test tests",
     "postinstall": "prisma generate",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "simulator": "bun scripts/simulator.ts",
+    "test:simulator": "bun scripts/verify-simulator.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7",
     "@prisma/client": "7",
+    "@vercel/functions": "^4.0.6",
     "dotenv": "^18.0.10",
+    "ioredis": "^6.2.0",
     "next": "~16.3.0",
     "pg": "^8.23.1",
     "react": "^19.2.0",
