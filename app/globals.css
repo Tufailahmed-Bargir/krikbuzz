@@ -1,4 +1,23 @@
 @import "tailwindcss";
+button:not(:disabled) {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #b6f65b;
+  outline-offset: 4px;
+}
+.panel {
+  @apply mt-6 grid content-start gap-4 rounded-3xl border border-white/10 bg-[#102628] p-6;
+}
+.panel h2 {
+  @apply flex items-center gap-2 text-lg font-bold;
+}
+.panel h2 svg {
+  color: #bef264;
+}
+.skeleton {
+  @apply h-16 rounded-lg bg-white/10 motion-safe:animate-pulse;
+}
 
 body {
   background: #081617;

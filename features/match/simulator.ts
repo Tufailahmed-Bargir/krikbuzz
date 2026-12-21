@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { settle } from "@/features/picks/service";
 import { db } from "@/lib/db";
 import { opening, scoreSchema, simulate } from "./scoring";
 import { publish } from "@/lib/redis";
@@ -51,6 +52,7 @@ export async function tick() {
         event,
       },
     });
+    await settle(tx, event);
   });
   return 0;
 }

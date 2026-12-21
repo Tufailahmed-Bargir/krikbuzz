@@ -1,3 +1,4 @@
+import { Picks } from "@/features/picks/panel";
 import { auth } from "@/auth";
 import { Account } from "@/features/auth/account";
 import { db } from "@/lib/db";
@@ -36,6 +37,7 @@ export default async function Home() {
           Scoreboard unavailable. Check the database connection and reload.
         </p>
       )}
+      <Picks />
     </main>
   );
 }

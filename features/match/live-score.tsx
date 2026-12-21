@@ -1,9 +1,11 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { deliverySchema, type Delivery } from "./scoring";
 
 export function LiveScore({ initial }: { initial: Delivery[] }) {
+  const cache = useQueryClient();
   const [balls, setBalls] = useState(initial);
   const [status, setStatus] = useState("Connecting");
   useEffect(() => {
@@ -17,6 +19,7 @@ export function LiveScore({ initial }: { initial: Delivery[] }) {
       if (ball.matchId !== "demo" || ball.seq <= last) return;
       if (ball.seq !== last + 1) throw new Error("Sequence gap");
       last = ball.seq;
+      void cache.invalidateQueries({ queryKey: ["predictions"] });
       setBalls((rows) => [ball, ...rows.slice(0, 5)]);
     }
     async function recover() {
@@ -65,7 +68,7 @@ export function LiveScore({ initial }: { initial: Delivery[] }) {
       clearTimeout(timer);
       socket.close();
     };
-  }, [initial]);
+  }, [initial, cache]);
   const current = balls[0];
   if (!current)
     return <p role="status">{status} · Waiting for the first delivery.</p>;
