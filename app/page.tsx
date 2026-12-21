@@ -5,7 +5,7 @@ import { Ask } from "@/features/ai/ask";
 import { Chat } from "@/features/chat/panel";
 import { Leaderboard } from "@/features/picks/leaderboard";
 import { Picks } from "@/features/picks/panel";
-import { auth } from "@/auth";
+import { currentUser } from "@/features/auth/identity";
 import { Account } from "@/features/auth/account";
 import { db } from "@/lib/db";
 import { deliverySchema } from "@/features/match/scoring";
@@ -27,7 +27,7 @@ async function snapshot() {
   }
 }
 export default async function Home() {
-  const [initial, session] = await Promise.all([snapshot(), auth()]);
+  const [initial, user] = await Promise.all([snapshot(), currentUser()]);
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
       <script
@@ -47,7 +47,7 @@ export default async function Home() {
         <h1 className="text-2xl font-black tracking-tight">
           Krikbuzz <span className="text-lime-300">Live</span>
         </h1>
-        <Account name={session?.user?.name} />
+        <Account name={user?.name} />
       </header>
       <nav
         aria-label="Match centre"
@@ -63,18 +63,24 @@ export default async function Home() {
       <div className="grid gap-x-6 lg:grid-cols-[1.2fr_1fr]">
         <div id="score" className="min-w-0">
           {initial ? (
-            <LiveScore initial={initial} />
+            <LiveScore
+              initial={initial}
+              sockets={
+                process.env.VERCEL === "1" ||
+                process.env.ENABLE_WEBSOCKETS === "true"
+              }
+            />
           ) : (
             <p role="alert">
               Scoreboard unavailable. Check the database connection and reload.
             </p>
           )}
-          {session?.user && <Toggle />}
+          {user && <Toggle />}
           <div id="predict">
-            <Picks />
+            <Picks userId={user?.id} />
           </div>
           <div id="standings">
-            <Leaderboard userId={session?.user?.id} />
+            <Leaderboard userId={user?.id} />
           </div>
         </div>
         <div className="min-w-0 lg:-mt-6">
@@ -85,7 +91,7 @@ export default async function Home() {
             <Ask />
           </div>
           <div id="chat">
-            <Chat signedIn={!!session?.user} />
+            <Chat signedIn={!!user} />
           </div>
         </div>
       </div>

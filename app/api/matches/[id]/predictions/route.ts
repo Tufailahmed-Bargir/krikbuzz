@@ -23,7 +23,12 @@ export async function GET(request: Request, { params }: Context) {
       })
     : [];
   return Response.json(
-    { ...live, picks, canPlay: user?.role === "fan" },
+    {
+      ...live,
+      picks,
+      viewerId: user?.id ?? null,
+      canPlay: user?.role === "fan",
+    },
     { headers: { "Cache-Control": "private,no-store" } },
   );
 }

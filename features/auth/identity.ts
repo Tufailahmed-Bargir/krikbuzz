@@ -19,6 +19,10 @@ export async function identity(request: Request) {
     return token && token.expires > new Date() ? token.user : null;
   }
   if (request.method !== "GET" && !sameOrigin(request)) return null;
+  return currentUser();
+}
+
+export async function currentUser() {
   const id = (await auth())?.user?.id;
   return id ? db().user.findUnique({ where: { id }, select: profile }) : null;
 }

@@ -1,82 +1,17 @@
 "use client";
 
 import { useOfflineScore } from "./offline";
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { deliverySchema, type Delivery } from "./scoring";
+import { useDeliveries } from "./use-deliveries";
+import type { Delivery } from "./scoring";
 
-export function LiveScore({ initial }: { initial: Delivery[] }) {
-  const cache = useQueryClient();
-  const [balls, setBalls] = useState(initial);
-  const [status, setStatus] = useState("Connecting");
-  useEffect(() => {
-    let last = initial[0]?.seq ?? 0;
-    let closed = false;
-    let timer: ReturnType<typeof setTimeout>;
-    let socket: WebSocket;
-    let retries = 0;
-    function accept(raw: unknown) {
-      const ball = deliverySchema.parse(raw);
-      if (ball.matchId !== "demo" || ball.seq <= last) return;
-      if (ball.seq !== last + 1) throw new Error("Sequence gap");
-      last = ball.seq;
-      if (ball.inningsEnded || ball.score.legalBalls % 6 === 0)
-        void cache.invalidateQueries({ queryKey: ["leaderboard"] });
-      void cache.invalidateQueries({ queryKey: ["predictions"] });
-      setBalls((rows) => [ball, ...rows.slice(0, 5)]);
-    }
-    async function recover() {
-      if (closed) return;
-      setStatus("Reconnecting");
-      try {
-        const response = await fetch("/api/matches/demo/balls?since=" + last, {
-          cache: "no-store",
-        });
-        if (!response.ok) throw new Error("Replay unavailable");
-        const data = await response.json();
-        if (closed) return;
-        for (const item of data.balls) accept(item);
-        setStatus("Polling");
-      } catch {
-        if (!closed) setStatus("Offline");
-      }
-      if (!closed)
-        timer = setTimeout(
-          connect,
-          Math.min(2000, 500 * 2 ** retries++) + Math.random() * 250,
-        );
-    }
-    function connect() {
-      const url = new URL("/ws", location.href);
-      url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-      url.searchParams.set("matchId", "demo");
-      url.searchParams.set("since", String(last));
-      socket = new WebSocket(url);
-      socket.onopen = () => {
-        retries = 0;
-        setStatus("Connected");
-      };
-      socket.onmessage = ({ data }) => {
-        try {
-          const message = JSON.parse(data);
-          if (message.type === "refresh" && message.topic === "chat") {
-            void cache.invalidateQueries({ queryKey: ["chat"] });
-            return;
-          }
-          accept(message);
-        } catch {
-          socket.close();
-        }
-      };
-      socket.onclose = recover;
-    }
-    connect();
-    return () => {
-      closed = true;
-      clearTimeout(timer);
-      socket.close();
-    };
-  }, [initial, cache]);
+export function LiveScore({
+  initial,
+  sockets,
+}: {
+  initial: Delivery[];
+  sockets: boolean;
+}) {
+  const { balls, status } = useDeliveries(initial, sockets);
   const current = balls[0];
   useOfflineScore(current);
   if (!current)
@@ -92,7 +27,10 @@ export function LiveScore({ initial }: { initial: Delivery[] }) {
         <span>
           Match {cycle} · Innings {innings}
         </span>
-        <span role="status" className="text-lime-300">
+        <span
+          role="status"
+          className={status === "Live" ? "text-lime-300" : "text-amber-200"}
+        >
           {status}
         </span>
       </div>
@@ -117,14 +55,16 @@ export function LiveScore({ initial }: { initial: Delivery[] }) {
         {score.target && " · Target " + score.target}
         {current.inningsEnded && " · Innings complete"}
       </p>
-      <div className="mt-5 flex flex-wrap gap-4 text-sm text-teal-100">
-        <span>Striker #{score.striker}</span>
-        <span>Partner #{score.partner}</span>
-        <span>Bowler #{current.bowler}</span>
-      </div>
+      {!current.inningsEnded && (
+        <div className="mt-5 flex flex-wrap gap-4 text-sm text-teal-100">
+          <span>Striker #{score.striker}</span>
+          <span>Partner #{score.partner}</span>
+          <span>Last bowler #{current.bowler}</span>
+        </div>
+      )}
       <div className="mt-8 border-t border-white/10 pt-6">
         <h3 className="mb-4 text-sm font-semibold">Latest deliveries</h3>
-        <ol className="flex gap-2">
+        <ol className="flex flex-wrap gap-2">
           {balls
             .filter((b) => b.cycle === cycle && b.innings === innings)
             .reverse()

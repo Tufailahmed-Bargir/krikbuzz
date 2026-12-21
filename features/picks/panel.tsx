@@ -1,5 +1,6 @@
 "use client";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ type TargetOver = { cycle: number; innings: number; over: number };
 type Board = {
   target: TargetOver | null;
   canPlay: boolean;
+  viewerId: string | null;
   picks: {
     innings: number;
     over: number;
@@ -18,16 +20,23 @@ type Board = {
     runs: number | null;
   }[];
 };
-export function Picks() {
+export function Picks({ userId }: { userId?: string }) {
+  const cache = useQueryClient();
   const { data, isError, refetch } = useQuery({
-    queryKey: ["predictions"],
+    queryKey: ["predictions", userId],
     queryFn: () => api<Board>("predictions"),
     refetchInterval: 5000,
   });
+  useEffect(() => {
+    if (data && data.viewerId !== (userId ?? null)) window.location.reload();
+  }, [data, userId]);
   const submit = useMutation({
     mutationFn: (body: TargetOver & { bucket: string }) =>
       api("predictions", body),
-    onSuccess: () => toast.success("Prediction locked"),
+    onSuccess: () => {
+      toast.success("Prediction locked");
+      void cache.invalidateQueries({ queryKey: ["leaderboard"] });
+    },
     onError: (e) => toast.error(e.message),
     onSettled: () => {
       void refetch();
@@ -72,14 +81,17 @@ export function Picks() {
             {saved
               ? "You picked " + saved.bucket
               : !data.canPlay
-                ? "Sign in as a fan to play."
+                ? data.viewerId
+                  ? "Only fan accounts can predict."
+                  : "Sign in as a fan to play."
                 : "One pick per over. Exact +10 · Adjacent +3"}
           </p>
         </>
       )}
       {previous && (
         <p role="status">
-          Over {previous.over} · {previous.runs} runs · +{previous.points} pts
+          Innings {previous.innings} · Over {previous.over} · {previous.runs}{" "}
+          runs · +{previous.points} pts
         </p>
       )}
     </section>
