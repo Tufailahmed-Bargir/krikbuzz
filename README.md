@@ -1,6 +1,6 @@
 # Krikbuzz Live
 
-First working slice of the India AI Open project. The public demo is a five-over, two-innings simulation. The initial score is server-rendered. The browser resumes from the last applied sequence, using HTTP recovery if a socket cannot open. The preview is marked noindex until the full public experience is ready.
+A Next.js cricket match centre built for India AI Open. The public demo is a five-over, two-innings simulation. The initial score is server-rendered. The browser resumes from the last applied sequence, using HTTP recovery if a socket cannot open. Local and preview environments use noindex. Set SITE_URL to the canonical origin for production.
 
 ## Development
 
@@ -38,6 +38,25 @@ The database clock determines two-second slots. Optimistic concurrency advances 
 
 A delayed invocation can reconstruct missing slots. This does not guarantee timely updates during an outage. Before submission measure the largest gap between actual inserts with zero viewers, test 50 remote clients across multiple socket expirations, and verify delivery across distinct function instances. Configure alerts for gaps over three seconds, publication lag and provider quotas.
 
-## Scope
+## Feature status and test access
 
-Auth, admin controls, predictions, chat, AI and bonus features are subsequent phases. The current simulation covers simplified wides, no-balls, free hits, strike changes and a five-over chase. Player identifiers are numeric. No external sports data is used.
+Registration defaults to a fan. Create a fresh account from the Sign in dialog, or use POST `/api/auth/signup` with email, password (8–128 characters) and name. Log in at POST `/api/auth/login` with email and password. REST requests use the returned token in the Authorization Bearer header. POST `/api/auth/logout` revokes that token. Browser sign-in uses Auth.js. No shared production passwords are published.
+
+For a local admin, register a separate account and run `bun run tsx scripts/role.ts <email> admin` against the isolated development database. Use the same command with fan to remove admin privileges. Only admins can POST to `/api/matches/demo/simulate`. It checks one due slot and never forks the simulator. Tests generate throwaway identities and verify both roles.
+
+- Predictions accept innings and over starting at one and a bucket of `0-5`, `6-10` or `11+`. GET the predictions endpoint to discover the target. Pass the optional cycle to reject stale submissions. Exact picks earn 10 and adjacent picks earn 3. Wides and no-balls lock the over. Standings restart on a new cycle.
+- Chat accepts five messages per ten seconds. Abuse returns 422. If the model fails, chat returns 503 without publishing.
+- Ask supports score, wickets, rate, target, leader, boundaries and latest ball. Responses use recorded data. The AI selects among grounded commentary options and chooses three computed highlights. Failed inference leaves a factual placeholder and a retryable delivery.
+- Voice requires browser speech support. Offline access saves a public score snapshot after the first online visit. Wicket push requires sign-in, an active service worker, browser permission and VAPID configuration. Actual receipt needs a supported device.
+
+## Additional setup
+
+- Set AUTH_SECRET to a long random value. Only enable AUTH_TRUST_HOST on a trusted host. Vercel sets trusted host information automatically.
+- Set LLM_URL to an OpenAI-compatible chat completions endpoint, LLM_MODEL to its model name and LLM_KEY to its server credential when required. For local testing use Ollama with qwen2.5:0.5b and its loopback /v1/chat/completions endpoint. Localhost is unavailable to a hosted deployment. Budget for up to 43,200 commentary jobs per day at the default cadence, plus chat, highlights and questions.
+- Generate a separate key pair per environment with `bun run web-push generate-vapid-keys`. Set NEXT_PUBLIC_VAPID_KEY before building. Keep VAPID_PRIVATE_KEY server-only and set VAPID_CONTACT to a valid operator contact URL or mailto address.
+- Use `bun run test:ui` after the HTTP test and production build. Chrome must be installed. The runner checks phone, tablet and desktop widths, signup, a browser session and offline recovery. The WebSocket harness uses two independent hub instances in one process.
+- See [architecture and trade-offs](./ARCHITECTURE.md). Never use the local test configuration for production.
+
+## AI usage log
+
+Codex assisted with planning, schema and migrations, implementation, test design, troubleshooting and documentation. The runtime model is used for chat moderation, question classification, commentary selection and summary highlights. Local validation used synthetic data. Review the scoring transaction, replay cursor and inference boundaries before the walkthrough.
