@@ -20,6 +20,7 @@ export function Feed() {
     queryFn: () => api<Feed>("commentary"),
     refetchInterval: 2500,
   });
+  const latestCycle = data?.deliveries[0]?.cycle;
   return (
     <section className="panel">
       <h2>
@@ -37,6 +38,7 @@ export function Feed() {
           {data.deliveries.map((b) => (
             <li key={b.seq} className="flex items-center gap-3 py-3 text-sm">
               <small className="w-16 shrink-0 text-slate-300">
+                {b.cycle !== latestCycle && <>M{b.cycle} · </>}
                 {b.innings === 1 ? "MUM" : "CHE"} {b.overs}
               </small>
               <b className="w-6 text-lime-200">{b.outcome}</b>

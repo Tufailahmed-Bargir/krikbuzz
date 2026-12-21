@@ -12,7 +12,7 @@ bun run db:deploy
 bun run simulator
 ```
 
-In another terminal run `bun run dev` for HTTP development. For the actual upgrade route use [Vercel CLI development](https://vercel.com/docs/functions/websockets) with `vercel dev` in a linked development project. Plain Next.js dev and start lack the Vercel upgrade context. The standalone simulator command runs the same engine locally. It is unnecessary on Vercel.
+In another terminal run `bun run dev` for HTTP development. For the actual upgrade route use [Vercel CLI development](https://vercel.com/docs/functions/websockets) with `ENABLE_WEBSOCKETS=true` and `vercel dev` in a linked development project. Plain Next.js dev and start lack the Vercel upgrade context. The standalone simulator command runs the same engine locally. It is unnecessary on Vercel.
 
 ## Verification
 
@@ -44,7 +44,7 @@ Registration defaults to a fan. Create a fresh account from the Sign in dialog, 
 
 For a local admin, register a separate account and run `bun run tsx scripts/role.ts <email> admin` against the isolated development database. Use the same command with fan to remove admin privileges. Only admins can POST to `/api/matches/demo/simulate`. It checks one due slot and never forks the simulator. Tests generate throwaway identities and verify both roles.
 
-- Predictions accept innings and over starting at one and a bucket of `0-5`, `6-10` or `11+`. GET the predictions endpoint to discover the target. Pass the optional cycle to reject stale submissions. Exact picks earn 10 and adjacent picks earn 3. Wides and no-balls lock the over. Standings restart on a new cycle.
+- Predictions accept innings and over starting at one and a bucket of `0-5`, `6-10` or `11+`. GET the predictions endpoint to discover the target. Pass the optional cycle to reject stale submissions. Exact picks earn 10 and adjacent picks earn 3. Wides and no-balls lock the over. Standings restart on a new cycle. Append `?previous=1` to the leaderboard URL to view the last completed match.
 - Chat accepts five messages per ten seconds. Abuse returns 422. If the model fails, chat returns 503 without publishing.
 - Ask supports score, wickets, rate, target, leader, boundaries and latest ball. Responses use recorded data. The AI selects among grounded commentary options and chooses three computed highlights. Failed inference leaves a factual placeholder and a retryable delivery.
 - Voice requires browser speech support. Offline access saves a public score snapshot after the first online visit. Wicket push requires sign-in, an active service worker, browser permission and VAPID configuration. Actual receipt needs a supported device.

@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Trophy } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -13,9 +14,11 @@ type Board = {
   }[];
 };
 export function Leaderboard({ userId }: { userId?: string }) {
+  const [previous, setPrevious] = useState(false);
   const { data, isError, refetch } = useQuery({
-    queryKey: ["leaderboard"],
-    queryFn: () => api<Board>("leaderboard"),
+    queryKey: ["leaderboard", previous],
+    queryFn: () =>
+      api<Board>(previous ? "leaderboard?previous=1" : "leaderboard"),
     refetchInterval: 5000,
   });
   return (
@@ -23,18 +26,35 @@ export function Leaderboard({ userId }: { userId?: string }) {
       <h2>
         <Trophy size={20} />
         Leaderboard{" "}
-        {data && (
+        {data && data.cycle > 0 && (
           <small className="ml-auto font-normal text-slate-300">
             Match {data.cycle}
           </small>
         )}
       </h2>
+      <div className="flex gap-1 rounded-xl bg-black/20 p-1 text-sm">
+        {["Live match", "Previous match"].map((label, index) => (
+          <button
+            type="button"
+            key={label}
+            className="flex-1 rounded-lg px-2 py-2 aria-pressed:bg-white/15"
+            aria-pressed={previous === (index === 1)}
+            onClick={() => setPrevious(index === 1)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {isError ? (
         <button onClick={() => void refetch()}>Retry standings</button>
       ) : !data ? (
         <div className="skeleton" />
       ) : !data.leaderboard.length ? (
-        <p>Make the first prediction to join the board.</p>
+        <p>
+          {previous
+            ? "No predictions in the previous match."
+            : "Make the first prediction to join the board."}
+        </p>
       ) : (
         <ol
           className="max-h-72 divide-y divide-white/10 overflow-auto"

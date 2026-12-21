@@ -2,13 +2,17 @@ import { db } from "@/lib/db";
 import { scoreSchema } from "@/features/match/scoring";
 import { problem } from "@/features/auth/identity";
 export async function GET(
-  _: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id: matchId } = await params;
   const match = await db().match.findUnique({ where: { id: matchId } });
   if (!match) return problem("Unknown match", 404);
-  const { cycle } = scoreSchema.parse(match.state);
+  const current = scoreSchema.parse(match.state).cycle;
+  const cycle =
+    new URL(request.url).searchParams.get("previous") === "1"
+      ? current - 1
+      : current;
   const scores = await db().prediction.groupBy({
     by: ["userId"],
     where: { matchId, cycle },

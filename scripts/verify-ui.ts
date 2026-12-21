@@ -103,6 +103,17 @@ try {
   await page.getByText(/Offline snapshot/).waitFor();
   const text = await page.locator("body").innerText();
   assert.ok(!text.includes(email) && !text.includes("Test fan"));
+  await context.setOffline(false);
+  await page.goto("http://127.0.0.1:38128");
+  await page.getByRole("button", { name: /Sign out/ }).waitFor();
+  const previous = page.getByRole("button", { name: "Previous match" });
+  await previous.click();
+  assert.equal(await previous.getAttribute("aria-pressed"), "true");
+  await context.clearCookies();
+  await page
+    .getByRole("button", { name: "Sign in", exact: true })
+    .waitFor({ timeout: 15000 });
+  assert.equal(await page.getByLabel("Chat message").count(), 0);
   assert.deepEqual(errors, []);
   process.stdout.write(
     "Responsive layouts, signup, session and offline score passed.\n",

@@ -53,6 +53,11 @@ export async function checkPicks(base: string, token: string) {
     const board = await (await fetch(url + "/leaderboard")).json();
     assert.equal(board.leaderboard[0].points, 10);
     assert.equal(board.leaderboard[0].rank, 1);
+    await db().match.update({ where: { id }, data: { state: opening(2) } });
+    const live = await (await fetch(url + "/leaderboard")).json();
+    const prior = await (await fetch(url + "/leaderboard?previous=1")).json();
+    assert.deepEqual(live.leaderboard, []);
+    assert.deepEqual(prior, board);
   } finally {
     await db().prediction.deleteMany({ where: { matchId: id } });
     await db().ball.deleteMany({ where: { matchId: id } });
