@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Match {
+  id    String   @id
+  epoch DateTime @default(now())
+  seq   Int      @default(0)
+  state Json
+  balls Ball[]
+}
+
+model Ball {
+  matchId     String
+  match       Match     @relation(fields: [matchId], references: [id])
+  seq         Int
+  scheduledAt DateTime
+  createdAt   DateTime  @default(now())
+  cycle       Int
+  innings     Int
+  over        Int
+  runs        Int
+  legal       Boolean
+  wicket      Boolean
+  event       Json
+  publishedAt DateTime?
+
+  @@id([matchId, seq])
+  @@unique([matchId, scheduledAt])
+  @@index([matchId, publishedAt, seq])
+  @@index([matchId, cycle, innings, over])
+}

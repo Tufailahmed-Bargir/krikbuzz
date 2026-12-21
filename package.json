@@ -4,29 +4,39 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "node --import ./scripts/eslint-compat.ts node_modules/eslint/bin/eslint.js .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
     "format": "prettier --write .",
-    "test": "bun test tests"
+    "test": "bun test tests",
+    "postinstall": "prisma generate",
+    "db:deploy": "prisma migrate deploy"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7",
+    "@prisma/client": "7",
+    "dotenv": "^18.0.10",
     "next": "~16.3.0",
+    "pg": "^8.23.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/bun": "^1.5.0",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@typescript/typescript6": "^6.0.2",
     "eslint": "^9",
     "eslint-config-next": "~16.3.0",
     "jiti": "^2.7.0",
     "prettier": "^3",
+    "prisma": "7",
     "tailwindcss": "^4",
-    "typescript": "^7.0.0",
-    "@typescript/typescript6": "^6.0.2"
-  }
+    "typescript": "^7.0.0"
+  },
+  "type": "module"
 }
