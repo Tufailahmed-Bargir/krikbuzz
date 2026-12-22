@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 const schema = z.object({
@@ -19,12 +18,10 @@ export function Ask() {
     setError,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) });
+  const error = errors.question?.message ?? errors.root?.message;
   return (
-    <section className="panel">
-      <h2>
-        <Sparkles size={20} />
-        Ask the match
-      </h2>
+    <section id="ask" className="card scroll-mt-6">
+      <h2>Ask the match</h2>
       <form
         className="flex gap-2"
         onSubmit={handleSubmit(async (body) => {
@@ -37,24 +34,37 @@ export function Ask() {
           }
         })}
       >
-        <input
-          {...register("question")}
-          placeholder="Who is the top scorer?"
-          maxLength={240}
-          aria-label="Match question"
-          className="min-w-0 flex-1 rounded-xl bg-black/20 p-3"
-        />
-        <Voice
-          onText={(t) => setValue("question", t, { shouldValidate: true })}
-        />
+        <div className="relative min-w-0 flex-1">
+          <input
+            {...register("question")}
+            placeholder="Who is the top scorer?"
+            maxLength={240}
+            aria-label="Match question"
+            className="field pr-12"
+          />
+          <Voice
+            onText={(t) => setValue("question", t, { shouldValidate: true })}
+          />
+        </div>
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Checking…" : "Ask"}
         </Button>
       </form>
-      <p role="status">
-        {errors.question?.message ?? errors.root?.message ?? reply}
-      </p>
-      {reply && <ReadAloud text={reply} />}
+      <div
+        role="status"
+        className="grid gap-3 rounded-2xl bg-canvas p-4 empty:p-0"
+      >
+        {error ? (
+          <p className="text-danger">{error}</p>
+        ) : (
+          reply && (
+            <>
+              <p>{reply}</p>
+              <ReadAloud text={reply} />
+            </>
+          )
+        )}
+      </div>
     </section>
   );
 }

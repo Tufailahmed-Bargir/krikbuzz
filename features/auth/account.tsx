@@ -24,7 +24,7 @@ export function Account({ name }: { name?: string | null }) {
   if (name)
     return (
       <button
-        className="flex min-h-11 items-center gap-2 text-sm"
+        className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors hover:bg-ink/5"
         onClick={() => void signOut({ redirectTo: "/" })}
       >
         <span className="max-w-28 truncate">{name}</span>
@@ -70,15 +70,18 @@ export function Account({ name }: { name?: string | null }) {
         ref={modal}
         onClose={() => reset()}
         aria-labelledby="account-title"
-        className="m-auto w-[min(92vw,25rem)] rounded-3xl bg-[#123236] p-6 text-white backdrop:bg-black/70"
+        className="m-auto w-[min(92vw,25rem)] rounded-3xl bg-white p-6 text-ink shadow-2xl backdrop:bg-ember/60 sm:p-8"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold" id="account-title">
+          <h2
+            className="text-2xl font-semibold tracking-tight"
+            id="account-title"
+          >
             {join ? "Create your account" : "Sign in"}
           </h2>
           <button
             aria-label="Close"
-            className="p-2"
+            className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-ink/5"
             onClick={() => modal.current?.close()}
           >
             <X />
@@ -88,14 +91,14 @@ export function Account({ name }: { name?: string | null }) {
           {(["name", "email", "password"] as const)
             .filter((key) => join || key !== "name")
             .map((key) => (
-              <label className="grid gap-1 text-sm" key={key}>
+              <label className="grid gap-1.5 text-sm font-medium" key={key}>
                 {key === "name"
                   ? "Display name"
                   : key === "email"
                     ? "Email"
                     : "Password"}
                 <input
-                  className="rounded-lg border border-white/25 bg-black/20 p-3 text-base"
+                  className="field font-normal"
                   type={key === "name" ? "text" : key}
                   autoComplete={
                     key === "password"
@@ -106,12 +109,16 @@ export function Account({ name }: { name?: string | null }) {
                   }
                   {...register(key)}
                 />
-                <span role="alert" className="text-rose-200">
+                <span role="alert" className="font-normal text-danger">
                   {errors[key]?.message}
                 </span>
               </label>
             ))}
-          {errors.root && <p role="alert">{errors.root.message}</p>}
+          {errors.root && (
+            <p role="alert" className="text-sm text-danger">
+              {errors.root.message}
+            </p>
+          )}
           <Button disabled={isSubmitting} type="submit">
             {isSubmitting
               ? "Please wait…"
@@ -122,7 +129,7 @@ export function Account({ name }: { name?: string | null }) {
         </form>
         <button
           disabled={isSubmitting}
-          className="text-sm text-lime-200"
+          className="min-h-11 text-sm font-medium text-accent-deep hover:underline"
           onClick={() => {
             reset();
             setJoin(!join);

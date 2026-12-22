@@ -11,13 +11,13 @@ export default function Image() {
         justifyContent: "center",
         width: "100%",
         height: "100%",
-        background: "#102628",
+        background: "linear-gradient(225deg, #6b2f10, #1c110d 60%)",
         padding: 84,
         color: "white",
       }}
     >
       <div style={{ fontSize: 102, fontWeight: 800 }}>Krikbuzz Live</div>
-      <div style={{ fontSize: 46, color: "#bef264", marginTop: 25 }}>
+      <div style={{ fontSize: 46, color: "#f5822a", marginTop: 25 }}>
         Mumbai vs Chennai
       </div>
       <div style={{ fontSize: 36, marginTop: 60 }}>

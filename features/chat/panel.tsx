@@ -2,7 +2,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { MessageCircle, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -21,19 +21,21 @@ export function Chat({ signedIn }: { signedIn: boolean }) {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(message) });
   return (
-    <section className="panel">
-      <h2>
-        <MessageCircle size={20} />
-        Fan chat
-      </h2>
+    <section id="chat" className="card scroll-mt-6">
+      <h2>Fan chat</h2>
       {isError ? (
-        <button onClick={() => void refetch()}>Retry chat</button>
+        <>
+          <p className="text-muted">Chat did not load.</p>
+          <Button variant="outline" onClick={() => void refetch()}>
+            Retry chat
+          </Button>
+        </>
       ) : !data ? (
         <div className="skeleton" />
       ) : data.messages.length ? (
         <ol
           aria-live="polite"
-          className="flex max-h-64 flex-col-reverse gap-3 overflow-auto"
+          className="flex max-h-80 flex-col-reverse gap-3 overflow-auto"
         >
           {data.messages
             .slice()
@@ -43,13 +45,13 @@ export function Chat({ signedIn }: { signedIn: boolean }) {
                 className="shrink-0 [overflow-wrap:anywhere] text-sm"
                 key={m.id}
               >
-                <strong className="mr-2 text-lime-200">{m.user.name}</strong>
+                <strong className="mr-2 font-semibold">{m.user.name}</strong>
                 {m.text}
               </li>
             ))}
         </ol>
       ) : (
-        <p>Be first to call the next big moment.</p>
+        <p className="text-muted">Be first to call the next big moment.</p>
       )}
       {signedIn ? (
         <form
@@ -71,7 +73,7 @@ export function Chat({ signedIn }: { signedIn: boolean }) {
               aria-label="Chat message"
               maxLength={300}
               placeholder="Join the conversation"
-              className="min-w-0 flex-1 rounded-xl bg-black/20 p-3"
+              className="field flex-1"
             />
             <Button
               type="submit"
@@ -81,10 +83,12 @@ export function Chat({ signedIn }: { signedIn: boolean }) {
               {isSubmitting ? "Checking…" : <Send size={18} />}
             </Button>
           </div>
-          <small role="alert">{errors.text?.message}</small>
+          <small role="alert" className="text-danger">
+            {errors.text?.message}
+          </small>
         </form>
       ) : (
-        <p className="text-sm text-slate-300">Sign in to chat.</p>
+        <p className="text-sm text-muted">Sign in to chat.</p>
       )}
     </section>
   );

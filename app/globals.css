@@ -1,27 +1,51 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-canvas: #f8f5f0;
+  --color-ink: #1f1511;
+  --color-muted: #6b5f57;
+  --color-line: #ebe4db;
+  --color-ember: #1c110d;
+  --color-accent: #f5822a;
+  --color-accent-deep: #ad450b;
+  --color-tint: #fde8d8;
+  --color-danger: #b42318;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
 button:not(:disabled) {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid #b6f65b;
-  outline-offset: 4px;
-}
-.panel {
-  @apply mt-6 grid content-start gap-4 rounded-3xl border border-white/10 bg-[#102628] p-6;
-}
-.panel h2 {
-  @apply flex items-center gap-2 text-lg font-bold;
-}
-.panel h2 svg {
-  color: #bef264;
-}
-.skeleton {
-  @apply h-16 rounded-lg bg-white/10 motion-safe:animate-pulse;
+  outline: 2px solid var(--color-accent-deep);
+  outline-offset: 3px;
 }
 
-body {
-  background: #081617;
-  color: #f4f9f5;
-  font-family: system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
+@layer components {
+  .card {
+    @apply grid min-w-0 content-start gap-5 rounded-3xl bg-white p-5 text-ink shadow-[0_1px_2px_rgb(31_21_17/0.05),0_12px_32px_-16px_rgb(31_21_17/0.12)] sm:p-7;
+  }
+  .card h2 {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  .ember {
+    background:
+      radial-gradient(90% 110% at 100% 0%, #6b2f10 0%, transparent 62%),
+      var(--color-ember);
+  }
+  .field {
+    @apply min-h-11 w-full min-w-0 rounded-xl border border-[#958a81] bg-white px-3.5 text-base text-ink placeholder:text-muted;
+  }
+  .skeleton {
+    @apply h-16 rounded-xl bg-ink/8 motion-safe:animate-pulse;
+  }
+}
+.ember > :not(.card) :focus-visible {
+  outline-color: var(--color-accent);
 }

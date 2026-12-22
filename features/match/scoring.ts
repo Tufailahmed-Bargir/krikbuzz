@@ -47,6 +47,25 @@ export const deliverySchema = z.object({
 });
 export type Delivery = z.infer<typeof deliverySchema>;
 
+const count = (n: number, unit: string) =>
+  n + " " + unit + (n === 1 ? "" : "s");
+
+export function situation({ score, inningsEnded }: Delivery) {
+  const { target, total, wickets, legalBalls } = score;
+  if (target === null)
+    return inningsEnded
+      ? "Innings complete. Chennai need " + (total + 1) + " to win"
+      : null;
+  if (!inningsEnded)
+    return (
+      "Need " + (target - total) + " from " + count(30 - legalBalls, "ball")
+    );
+  if (total >= target) return "Chennai won by " + count(10 - wickets, "wicket");
+  return total === target - 1
+    ? "Match tied"
+    : "Mumbai won by " + count(target - 1 - total, "run");
+}
+
 const outcomes = [
   "0",
   "0",

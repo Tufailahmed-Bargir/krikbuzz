@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Trophy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 type Board = {
@@ -22,22 +22,21 @@ export function Leaderboard({ userId }: { userId?: string }) {
     refetchInterval: 5000,
   });
   return (
-    <section className="panel">
-      <h2>
-        <Trophy size={20} />
+    <section id="standings" className="card scroll-mt-6">
+      <h2 className="flex items-baseline justify-between gap-2">
         Leaderboard{" "}
         {data && data.cycle > 0 && (
-          <small className="ml-auto font-normal text-slate-300">
+          <small className="text-sm font-normal tracking-normal text-muted">
             Match {data.cycle}
           </small>
         )}
       </h2>
-      <div className="flex gap-1 rounded-xl bg-black/20 p-1 text-sm">
+      <div className="flex gap-1 rounded-full bg-canvas p-1 text-sm">
         {["Live match", "Previous match"].map((label, index) => (
           <button
             type="button"
             key={label}
-            className="flex-1 rounded-lg px-2 py-2 aria-pressed:bg-white/15"
+            className="flex-1 min-h-10 rounded-full px-2 text-muted transition-colors aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:shadow-sm"
             aria-pressed={previous === (index === 1)}
             onClick={() => setPrevious(index === 1)}
           >
@@ -46,28 +45,38 @@ export function Leaderboard({ userId }: { userId?: string }) {
         ))}
       </div>
       {isError ? (
-        <button onClick={() => void refetch()}>Retry standings</button>
+        <>
+          <p className="text-muted">Standings did not load.</p>
+          <Button variant="outline" onClick={() => void refetch()}>
+            Retry standings
+          </Button>
+        </>
       ) : !data ? (
         <div className="skeleton" />
       ) : !data.leaderboard.length ? (
-        <p>
+        <p className="text-muted">
           {previous
             ? "No predictions in the previous match."
             : "Make the first prediction to join the board."}
         </p>
       ) : (
-        <ol
-          className="max-h-72 divide-y divide-white/10 overflow-auto"
-          aria-live="polite"
-        >
+        <ol className="max-h-80 overflow-auto" aria-live="polite">
           {data.leaderboard.map((row) => (
-            <li key={row.userId} className="flex items-center gap-3 py-3">
-              <span className="w-6 text-slate-300">{row.rank}</span>
+            <li
+              key={row.userId}
+              className={
+                "flex min-h-13 items-center gap-3 rounded-xl px-3 " +
+                (row.userId === userId ? "bg-tint" : "")
+              }
+            >
+              <span className="w-6 shrink-0 text-muted">{row.rank}</span>
               <span className="truncate">{row.name}</span>
               {row.userId === userId && (
-                <strong className="text-lime-300">You</strong>
+                <strong className="rounded-full bg-white px-2 py-0.5 text-xs text-accent-deep">
+                  You
+                </strong>
               )}
-              <span className="ml-auto whitespace-nowrap font-bold">
+              <span className="ml-auto whitespace-nowrap font-semibold">
                 {row.points} pts
               </span>
             </li>

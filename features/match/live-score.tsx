@@ -2,7 +2,24 @@
 
 import { useOfflineScore } from "./offline";
 import { useDeliveries } from "./use-deliveries";
-import type { Delivery } from "./scoring";
+import { situation, type Delivery } from "./scoring";
+
+function look(b: Delivery): [style: string, label: string] {
+  if (b.wicket)
+    return ["rounded-full border-2 border-white bg-danger", "Wicket"];
+  if (b.outcome === "Wd" || b.outcome === "Nb")
+    return [
+      "rounded-full border-2 border-dashed border-white/60 text-xs",
+      b.outcome === "Wd" ? "Wide" : "No-ball",
+    ];
+  if (b.runs === 6) return ["rounded-xl bg-accent text-ink", "Six"];
+  if (b.runs === 4) return ["rounded-xl bg-tint text-ink", "Four"];
+  if (!b.runs) return ["rounded-full border border-white/45", "Dot ball"];
+  return [
+    "rounded-full bg-white/15",
+    b.runs + (b.runs === 1 ? " run" : " runs"),
+  ];
+}
 
 export function LiveScore({
   initial,
@@ -15,77 +32,108 @@ export function LiveScore({
   const current = balls[0];
   useOfflineScore(current);
   if (!current)
-    return <p role="status">{status} · Waiting for the first delivery.</p>;
+    return (
+      <p role="status" className="text-white/75">
+        {status}. Waiting for the first delivery.
+      </p>
+    );
   const { score, innings, cycle } = current;
-  const team = innings === 1 ? "Mumbai" : "Chennai";
+  const [batting, bowling] =
+    innings === 1 ? ["Mumbai", "Chennai"] : ["Chennai", "Mumbai"];
+  const summary = situation(current);
+  const delayed = status === "Offline" || status === "Updates delayed";
+  const stats: [string, string | number][] = [];
+  if (score.target) stats.push(["Target", score.target]);
+  stats.push(["Run rate", current.runRate.toFixed(2)]);
+  if (!current.inningsEnded)
+    stats.push(
+      ["Striker", "#" + score.striker],
+      ["Partner", "#" + score.partner],
+      ["Last bowler", "#" + current.bowler],
+    );
   return (
-    <section
-      aria-label="Demo score"
-      className="rounded-3xl border border-white/10 bg-[#102628] p-6 sm:p-9"
-    >
-      <div className="flex flex-wrap justify-between gap-2 text-sm text-slate-300">
-        <span>
-          Match {cycle} · Innings {innings}
-        </span>
+    <section aria-label="Demo score">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/75">
         <span
           role="status"
-          className={status === "Live" ? "text-lime-300" : "text-amber-200"}
+          className={
+            "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-semibold " +
+            (delayed ? "bg-tint text-ink" : "bg-white/10 text-white")
+          }
         >
+          <span
+            aria-hidden="true"
+            className={
+              "size-2 rounded-full " +
+              (status === "Live"
+                ? "bg-accent"
+                : delayed
+                  ? "bg-ink"
+                  : "bg-white/50")
+            }
+          />
           {status}
         </span>
-      </div>
-      <h2 className="mt-8 text-xl font-bold">
-        {team}{" "}
-        <span className="font-normal text-slate-300">
-          vs {innings === 1 ? "Chennai" : "Mumbai"}
+        <span>
+          Match {cycle}, innings {innings}
         </span>
+      </div>
+      <h2 className="mt-8 text-2xl font-semibold tracking-tight sm:text-3xl">
+        {batting}{" "}
+        <span className="font-normal text-white/70">vs {bowling}</span>
       </h2>
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="my-3 flex flex-wrap items-baseline gap-4"
+        className="mt-2 flex flex-wrap items-baseline gap-x-4"
       >
-        <strong className="text-6xl tracking-tight sm:text-7xl">
+        <strong className="text-[5rem] leading-none font-semibold tracking-tighter sm:text-[7.5rem]">
           {score.total}/{score.wickets}
         </strong>
-        <span>{current.overs} overs</span>
+        <span className="text-lg text-white/75">{current.overs} overs</span>
       </div>
-      <p className="text-sm text-slate-300">
-        Run rate {current.runRate.toFixed(2)}{" "}
-        {score.target && " · Target " + score.target}
-        {current.inningsEnded && " · Innings complete"}
-      </p>
-      {!current.inningsEnded && (
-        <div className="mt-5 flex flex-wrap gap-4 text-sm text-teal-100">
-          <span>Striker #{score.striker}</span>
-          <span>Partner #{score.partner}</span>
-          <span>Last bowler #{current.bowler}</span>
-        </div>
+      {summary && (
+        <p className="mt-4 text-xl font-semibold tracking-tight">{summary}</p>
       )}
-      <div className="mt-8 border-t border-white/10 pt-6">
-        <h3 className="mb-4 text-sm font-semibold">Latest deliveries</h3>
-        <ol className="flex flex-wrap gap-2">
-          {balls
-            .filter((b) => b.cycle === cycle && b.innings === innings)
-            .reverse()
-            .map((b) => (
-              <li
-                key={b.seq}
-                className={
-                  "grid size-9 place-items-center rounded-full text-sm font-bold " +
-                  (b.wicket
-                    ? "bg-rose-300 text-black"
-                    : b.runs >= 4
-                      ? "bg-lime-300 text-black"
-                      : "bg-white/10")
-                }
-              >
-                {b.outcome}
+      {delayed && (
+        <p className="mt-2 text-sm text-white/75">
+          Showing the last score received.
+        </p>
+      )}
+      <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-4">
+        {stats.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-sm text-white/70">{label}</dt>
+            <dd className="text-lg font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className="mt-8 mb-3 text-sm text-white/70">Latest deliveries</h3>
+      <ol className="flex min-h-16 flex-wrap items-start gap-2">
+        {balls
+          .filter((b) => b.cycle === cycle && b.innings === innings)
+          .reverse()
+          .map((b) => {
+            const [style, label] = look(b);
+            return (
+              <li key={b.seq} className="grid justify-items-center gap-1.5">
+                <span
+                  role="img"
+                  aria-label={label}
+                  className={
+                    "grid size-10 place-items-center text-sm font-bold sm:size-11 " +
+                    style
+                  }
+                >
+                  {b.outcome}
+                </span>
+                {b === current && (
+                  <span className="text-xs text-white/75">Latest</span>
+                )}
               </li>
-            ))}
-        </ol>
-        <p className="mt-4 text-xs text-slate-300">Delivery #{current.seq}</p>
-      </div>
+            );
+          })}
+      </ol>
     </section>
   );
 }

@@ -35,7 +35,7 @@ worker.addEventListener("message", (event) => {
     b.score.total +
     "/" +
     b.score.wickets;
-  const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline score | Krikbuzz</title><style>body{background:#081617;color:white;font:1rem system-ui;padding:8vw}h1,a{color:#bef264}</style><main><p>Krikbuzz Live · Offline snapshot</p><h1>${score}</h1><p>Match ${b.cycle} · Innings ${b.innings}</p><p>${Math.floor(b.score.legalBalls / 6)}.${b.score.legalBalls % 6} overs · Run rate ${b.runRate}</p><p>Delivery #${b.seq} · Saved ${new Date().toUTCString()}</p><a href="/">Reconnect to live scores</a></main></html>`;
+  const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline score | Krikbuzz</title><style>body{background:#f8f5f0;color:#1f1511;font:1rem/1.6 system-ui;padding:8vw}h1{font-size:3rem;line-height:1.1;letter-spacing:-.03em}a{color:#ad450b}</style><main><p>Krikbuzz Live · Offline snapshot</p><h1>${score}</h1><p>Match ${b.cycle} · Innings ${b.innings}</p><p>${Math.floor(b.score.legalBalls / 6)}.${b.score.legalBalls % 6} overs · Run rate ${b.runRate}</p><p>Delivery #${b.seq} · Saved ${new Date().toUTCString()}</p><a href="/">Reconnect to live scores</a></main></html>`;
   event.waitUntil(
     caches.open(version).then((cache) =>
       cache.put(

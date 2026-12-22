@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Live cricket scores and predictions",
     start_url: "/",
     display: "standalone",
-    background_color: "#081617",
-    theme_color: "#081617",
+    background_color: "#f8f5f0",
+    theme_color: "#f8f5f0",
     icons: [192, 512].map((size) => ({
       src: "/icons/" + size,
       sizes: size + "x" + size,

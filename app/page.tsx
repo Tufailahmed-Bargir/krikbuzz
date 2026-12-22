@@ -12,6 +12,15 @@ import { deliverySchema } from "@/features/match/scoring";
 import { LiveScore } from "@/features/match/live-score";
 export const dynamic = "force-dynamic";
 
+const sections = [
+  ["score", "Score"],
+  ["predict", "Predict"],
+  ["feed", "Feed"],
+  ["standings", "Rankings"],
+  ["chat", "Chat"],
+  ["ask", "Ask"],
+];
+
 async function snapshot() {
   try {
     const rows = await db().ball.findMany({
@@ -29,7 +38,7 @@ async function snapshot() {
 export default async function Home() {
   const [initial, user] = await Promise.all([snapshot(), currentUser()]);
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+    <div className="mx-auto max-w-6xl px-3 sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -43,61 +52,54 @@ export default async function Home() {
           }).replace(/</g, "\\u003c"),
         }}
       />
-      <header className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-black tracking-tight">
-          Krikbuzz <span className="text-lime-300">Live</span>
-        </h1>
+      <header className="flex flex-wrap items-center justify-between gap-x-6 py-4">
+        <h1 className="px-2 text-xl font-bold tracking-tight">Krikbuzz Live</h1>
+        <nav
+          aria-label="Match centre"
+          className="order-last flex w-full justify-between text-sm text-muted md:order-none md:w-auto md:gap-4"
+        >
+          {sections.map(([id, label]) => (
+            <a
+              key={id}
+              href={"#" + id}
+              className="px-2 py-3 transition-colors hover:text-ink"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
         <Account name={user?.name} />
       </header>
-      <nav
-        aria-label="Match centre"
-        className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-lime-200"
-      >
-        <a href="#score">Score</a>
-        <a href="#predict">Predict</a>
-        <a href="#standings">Rankings</a>
-        <a href="#feed">Feed</a>
-        <a href="#ask">Ask</a>
-        <a href="#chat">Chat</a>
-      </nav>
-      <div className="grid gap-x-6 lg:grid-cols-[1.2fr_1fr]">
-        <div id="score" className="min-w-0">
-          {initial ? (
-            <LiveScore
-              initial={initial}
-              sockets={
-                process.env.VERCEL === "1" ||
-                process.env.ENABLE_WEBSOCKETS === "true"
-              }
-            />
-          ) : (
-            <p role="alert">
-              Scoreboard unavailable. Check the database connection and reload.
-            </p>
-          )}
-          {user && <Toggle />}
-          <div id="predict">
-            <Picks userId={user?.id} />
+      <main className="grid gap-4 sm:gap-6">
+        <div className="ember grid items-center gap-10 rounded-4xl p-3 text-white lg:grid-cols-[1.25fr_1fr] lg:p-10">
+          <div id="score" className="min-w-0 scroll-mt-6 px-3 pt-5 lg:p-0">
+            {initial ? (
+              <LiveScore
+                initial={initial}
+                sockets={
+                  process.env.VERCEL === "1" ||
+                  process.env.ENABLE_WEBSOCKETS === "true"
+                }
+              />
+            ) : (
+              <p role="alert" className="max-w-sm text-lg text-balance">
+                Scoreboard unavailable. Reload the page to try again.
+              </p>
+            )}
+            {user && <Toggle />}
           </div>
-          <div id="standings">
-            <Leaderboard userId={user?.id} />
-          </div>
+          <Picks userId={user?.id} />
         </div>
-        <div className="min-w-0 lg:-mt-6">
-          <div id="feed">
-            <Feed />
-          </div>
-          <div id="ask">
-            <Ask />
-          </div>
-          <div id="chat">
-            <Chat signedIn={!!user} />
-          </div>
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1.25fr_1fr]">
+          <Feed />
+          <Leaderboard userId={user?.id} />
+          <Chat signedIn={!!user} />
+          <Ask />
         </div>
-      </div>
-      <footer className="mt-10 border-t border-white/10 pt-4 text-sm text-slate-300">
-        Simulated match · Five overs per side
+      </main>
+      <footer className="px-2 py-10 text-sm text-muted">
+        This is a simulated match with five overs per side.
       </footer>
-    </main>
+    </div>
   );
 }

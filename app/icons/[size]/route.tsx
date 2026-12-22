@@ -15,8 +15,8 @@ export async function GET(
         justifyContent: "center",
         width: "100%",
         height: "100%",
-        background: "#bdfa64",
-        color: "#082325",
+        background: "#f5822a",
+        color: "#1f1511",
         fontWeight: 900,
         fontSize: n * 0.56,
       }}

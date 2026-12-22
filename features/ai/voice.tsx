@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 interface Recognition {
   lang: string;
@@ -59,22 +60,22 @@ export function Voice({ onText }: { onText: (value: string) => void }) {
     }
   }
   return (
-    <button
+    <Button
+      variant="ghost"
       aria-pressed={active}
-      type="button"
-      className="min-w-10 grid place-items-center"
+      className="absolute inset-y-0 right-0 w-11 px-0! text-muted aria-pressed:bg-tint aria-pressed:text-accent-deep"
       onClick={listen}
       aria-label={active ? "Stop listening" : "Dictate a question"}
     >
-      {active ? <Square /> : <Mic />}
-    </button>
+      {active ? <Square size={20} /> : <Mic size={20} />}
+    </Button>
   );
 }
 export function ReadAloud({ text }: { text: string }) {
   return (
-    <button
-      type="button"
-      className="inline-flex gap-2 items-center text-sm text-lime-200"
+    <Button
+      variant="outline"
+      className="justify-self-start"
       onClick={() => {
         if (!("speechSynthesis" in window))
           return toast.info("Audio playback unavailable.");
@@ -84,6 +85,6 @@ export function ReadAloud({ text }: { text: string }) {
     >
       <Volume2 size={16} />
       Read aloud
-    </button>
+    </Button>
   );
 }

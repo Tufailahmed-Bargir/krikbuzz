@@ -4,6 +4,7 @@ import {
   opening,
   advance,
   simulate,
+  situation,
   deliverySchema,
 } from "@/features/match/scoring";
 
@@ -34,4 +35,23 @@ test("retries are deterministic across innings and cycles", () => {
     state = play.next;
   }
   expect(state.cycle).toBeGreaterThan(5);
+});
+
+test("match situation covers the chase and every result", () => {
+  const at = (score: object, inningsEnded = false) =>
+    situation({
+      ...simulate(opening(), 1, new Date(0)).event,
+      inningsEnded,
+      score: { ...opening(1, 48), ...score },
+    });
+  expect(at({ target: null })).toBeNull();
+  expect(at({ target: null, total: 47 }, true)).toBe(
+    "Innings complete. Chennai need 48 to win",
+  );
+  expect(at({ total: 31, legalBalls: 22 })).toBe("Need 17 from 8 balls");
+  expect(at({ total: 47, legalBalls: 29 })).toBe("Need 1 from 1 ball");
+  expect(at({ total: 49, wickets: 2 }, true)).toBe("Chennai won by 8 wickets");
+  expect(at({ total: 48, wickets: 9 }, true)).toBe("Chennai won by 1 wicket");
+  expect(at({ total: 47 }, true)).toBe("Match tied");
+  expect(at({ total: 46 }, true)).toBe("Mumbai won by 1 run");
 });

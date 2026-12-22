@@ -55,7 +55,8 @@ export function Toggle() {
     <button
       onClick={toggle}
       disabled={busy}
-      className="inline-flex items-center gap-2 py-3 text-sm"
+      type="button"
+      className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold transition-colors hover:bg-white/20 disabled:opacity-55"
       aria-pressed={active}
     >
       {active ? <BellOff size={17} /> : <Bell size={17} />}{" "}
